@@ -11,22 +11,31 @@ function clock(){
  $('time').innerHTML=d.toLocaleDateString('id-ID',{dateStyle:'full',timeZone})+'<b>'+d.toLocaleTimeString('id-ID',{timeStyle:'short',timeZone})+' WIB</b>'
 }
 clock();setInterval(clock,10000)
-// Coordinates of each pair of eyes in the 1672 x 941 painting.
-for(const [x,y,x2,y2,w,h,tilt,tone] of [
- [237,297,264,281,15,29,-30,'#092044'],[653,135,680,127,15,26,-16,'#351b13'],
- [813,550,843,549,13,26,-3,'#321e17'],[242,762,288,772,23,44,18,'#f8dfc5'],
- [674,798,710,808,18,36,18,'#ed8116']
-]){
- const period=4.5+Math.random()*5,lag=-Math.random()*period
- for(const [px,py] of [[x,y],[x2,y2]]){
-  const lid=document.createElement('span')
-  lid.className='lid'
-  lid.style.cssText='left:'+px/16.72+'%;top:'+py/9.41+'%;width:'+w/16.72+'%;height:'+h/9.41+'%;--tilt:'+tilt+'deg;--tone:'+tone+';--period:'+period+'s;--lag:'+lag+'s'
-  $('.table').append(lid)
+// Eye positions and cup origin are specific to each illustration.
+function dressDesk(phone){
+ document.querySelectorAll('.lid').forEach(el=>el.remove())
+ const [W,H]=phone?[470,835]:[835,470]
+ $('.ambience').setAttribute('viewBox',phone?'60 -40 940 1670':'0 0 1670 940')
+ const pairs=phone?[
+ [99,171,112,163,7,14,-30,'#092044'],[297,95,311,91,7,14,-14,'#143b22'],
+ [381,294,396,293,7,13,0,'#321e17'],[108,389,131,394,12,21,18,'#f8dfc5'],[310,415,329,419,10,18,15,'#ed8116']
+ ]:[
+ [118,148,132,140,7,14,-30,'#092044'],[335,70,349,66,7,13,-15,'#143b22'],
+ [406,275,421,274,7,13,0,'#321e17'],[120,381,143,386,12,22,18,'#f8dfc5'],[337,399,355,404,9,18,18,'#ed8116']
+ ]
+ for(const [x,y,x2,y2,w,h,tilt,tone] of pairs){
+  const period=4.5+Math.random()*5,lag=-Math.random()*period
+  for(const [px,py] of [[x,y],[x2,y2]]){
+   const lid=document.createElement('span')
+   lid.className='lid'
+   lid.style.cssText='left:'+px*100/W+'%;top:'+py*100/H+'%;width:'+w*100/W+'%;height:'+h*100/H+'%;--tilt:'+tilt+'deg;--tone:'+tone+';--period:'+period+'s;--lag:'+lag+'s'
+   $('.table').append(lid)
+  }
  }
 }
-function position(){const phone=portrait.matches
- wheel.setAttribute('viewBox',phone?'212 8 642 642':'0 0 900 650')
+function position(){const phone=portrait.matches;dressDesk(phone)
+ wheel.setAttribute('viewBox',phone?'-235 10 900 640':'0 0 900 650')
+ if(tiles.length)render()
 }
 position();portrait.addEventListener('change',position)
 const tasks={LIVA:'Agenda Pimpinan',LIFI:'Anggaran',FUTO:'Hitung BBM',NORI:'Nomor Surat',SORA:'Surat Masuk',LISA:'Buat SPT',VAYO:'Buat SPPD',NARA:'Laporan Perjalanan',MOVA:'Perjalanan Dinas',LAHAR:'Laporan Magang',Q:'QR Materi Rapat',ARMA:'Arsip Materi Rapat',NOMA:'Daftar Hadir'}
@@ -50,16 +59,17 @@ $('input').oninput=()=>{
 }
 $('#empty button').onclick=()=>{$('input').value='';$('input').oninput();$('input').focus()}
 const stage=$('.stage')
-$('#menu').onpointermove=e=>{
- if(paused||e.pointerType==='touch')return
+$('#portal').onpointermove=e=>{
+ if(page!=="menu"||paused||e.pointerType==="touch")return
  Array.from(stage.children).forEach((el,i)=>{
-  const z=[-14,-4,15,24,34][i]
+  const z=23
   el.style.transform='translate3d('+((e.clientX/innerWidth-.5)*z)+'px,'+((e.clientY/innerHeight-.5)*z)+'px,0)'
  })
 }
-$('#menu').onpointerleave=()=>{for(const el of stage.children)el.style.transform=''}
+$('#portal').onpointerleave=()=>{for(const el of stage.children)el.style.transform=''}
+$('#menu').onpointerleave=$('#portal').onpointerleave
 $('.toggle').onclick=()=>$('#motion').click()
-let page,frame
+var page,frame
 function route(){
  const hash=location.hash.slice(1),id=names.includes(hash)?hash:null
  page=id?'jelajah':['menu','galeri','updates','jelajah'].includes(hash)?hash:'intro'

@@ -1,3 +1,4 @@
+var page,frame
 const $=q=>document.querySelector(q),art=$('#art'),ring=$('#ring'),wheel=$('#wheel'),hint=$('#hint')
 const portrait=matchMedia('(orientation:portrait)'),reduce=matchMedia('(prefers-reduced-motion:reduce)')
 const names=Object.keys(apps)
@@ -37,6 +38,7 @@ async function choose(id,forced=false){
  if(token!==seq)return
  const node=document.createElement('div');node.className='scene';node.dataset.app=id
  const [cx,cy]={LIVA:[.07,.36],LIFI:[-.03,.395],FUTO:[.08,.43],NORI:[.03,.34],SORA:[.04,.35],NOMA:[.11,.355],LISA:[.125,.445],VAYO:[.05,.427],NARA:[0,.478],MOVA:[.135,.375],Q:[.18,.51],ARMA:[.08,.41],LAHAR:[-.05,.494]}[id];node.style.setProperty('--cx',cx);node.style.setProperty('--cy',cy)
+ node.style.setProperty('--foot',({LIVA:847,LIFI:908,FUTO:918,NORI:764,SORA:819,NOMA:826,LISA:959,VAYO:945,NARA:1028,MOVA:890,Q:1053,ARMA:888,LAHAR:1101})[id]/1672)
  const images=Object.entries(data).map(([name,src])=>{
   const img=new Image();img.alt='';img.src='data:image/webp;base64,'+src
   img.className=name==='latar'?'bg':name
@@ -137,8 +139,8 @@ function render(){
   const middle=angle>=-85&&angle< -5;if(t.middle!==middle){t.ready=false;t.middle=middle}
   if(!t.ready)el.setAttribute('tabindex',middle?'0':'-1')
   if(!t.ready){el.setAttribute('aria-hidden',String(!middle));t.ready=true}
-  el.setAttribute('transform','rotate('+angle+')')
-  icon.setAttribute('transform','translate('+r.r+' 0) rotate('+(-angle)+') scale('+(r.r===276?2.22:2.68)+') translate(-16 -16)')
+  el.setAttribute('transform','rotate('+(angle-(portrait.matches?45:0))+')')
+  icon.setAttribute('transform','translate('+r.r+' 0) rotate('+(-angle+(portrait.matches?45:0))+') scale('+(r.r===276?2.22:2.68)+') translate(-16 -16)')
  }
 }
 let last=0,idle=paused?0:1,inertia=0,ignoreUntil=0,wait=0
@@ -196,7 +198,7 @@ window.addEventListener('pointermove',e=>{
   if(Math.hypot(e.clientY-drag.start,e.clientX-drag.sx)>6)drag.used=true
   if(drag.used){
    clearHot();ignoreUntil=performance.now()+300
-   const shift=((e.clientY-drag.pos)+(e.clientX-drag.prevX)*.6)*drag.unit*.12
+   const shift=portrait.matches?(e.clientX-drag.prevX)*drag.unit*.16:((e.clientY-drag.pos)+(e.clientX-drag.prevX)*.6)*drag.unit*.12
    rows.forEach(r=>r.phase+=shift);render()
   }
   drag.pos=e.clientY;drag.prevX=e.clientX
