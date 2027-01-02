@@ -13,7 +13,7 @@ function obtain(key){
  if(ARCassets[key])return Promise.resolve(ARCassets[key])
  if(!pending[key])pending[key]=new Promise((ok,fail)=>{
   const s=document.createElement('script')
-  s.src=key+'.js?v=2500'
+  s.src=key+'.js?v=2600'
   s.onload=()=>{s.remove();delete pending[key];ok(ARCassets[key])}
   s.onerror=()=>{s.remove();delete pending[key];fail()}
   document.head.append(s)

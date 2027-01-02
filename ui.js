@@ -38,11 +38,11 @@ function position(){const phone=portrait.matches;dressDesk(phone)
  if(tiles.length)render()
 }
 position();portrait.addEventListener('change',position)
-const iconPath=id=>'icons/'+id+'.webp?v=2500'
+const iconPath=id=>'icons/'+id+'.webp?v=2600'
 const tasks={LIVA:'Agenda Pimpinan',LIFI:'Anggaran',FUTO:'Hitung BBM',NORI:'Nomor Surat',SORA:'Surat Masuk',LISA:'Buat SPT',VAYO:'Buat SPPD',NARA:'Laporan Perjalanan',MOVA:'Perjalanan Dinas',LAHAR:'Laporan Magang',Q:'QR Materi Rapat',ARMA:'Arsip Materi Rapat',NOMA:'Daftar Hadir'}
 function urlFor(id){return 'https://v-lab23.github.io/'+apps[id][4]}
 for(const [id,label] of Object.entries(tasks)){
- const el=document.createElement('a');el.className='card';el.href=urlFor(id);el.style.setProperty('--c',apps[id][3])
+ const el=document.createElement('a');el.className='card';el.href=urlFor(id);el.target='_blank';el.rel='noopener';el.style.setProperty('--c',apps[id][3])
  el.dataset.find=[id,label,...apps[id].slice(0,3)].join(' ').toLowerCase()
  el.innerHTML='<img src="'+iconPath(id)+'" alt=""><b>'+label+'</b><small>'+id+'</small>'
  el.onpointermove=e=>{
