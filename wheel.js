@@ -13,7 +13,7 @@ function obtain(key){
  if(ARCassets[key])return Promise.resolve(ARCassets[key])
  if(!pending[key])pending[key]=new Promise((ok,fail)=>{
   const s=document.createElement('script')
-  s.src=key+'.js'
+  s.src=key+'.js?v=2500'
   s.onload=()=>{s.remove();delete pending[key];ok(ARCassets[key])}
   s.onerror=()=>{s.remove();delete pending[key];fail()}
   document.head.append(s)
@@ -30,7 +30,7 @@ async function choose(id,forced=false){
  $('h1').textContent=id;$('h2').textContent=title;$('#tag').textContent=tag.toUpperCase();$('p').textContent=copy
  $('#launch span').textContent='BUKA '+id
  $('#launch').href='https://v-lab23.github.io/'+url
- try{history.replaceState(null,'','#'+id)}catch{}
+ try{history.replaceState($('#profile').open?history.state:null,'','#'+id)}catch{}
  for(const t of tiles){t.el.classList.toggle('active',t.id===id);t.el.setAttribute('aria-pressed',String(t.id===id))}
  if(!paused)$('#info').animate([{opacity:.12,translate:'-14px 0'},{opacity:1,translate:'0 0'}],{duration:330,easing:'ease-out'})
  try{
@@ -178,7 +178,7 @@ function turn(degrees){
  else inertia=Math.max(-54,Math.min(54,inertia+degrees))
 }
 window.addEventListener('wheel',e=>{
- if(page!=="jelajah"||e.ctrlKey||e.metaKey)return
+ if($("#profile").open||page!=="jelajah"||e.ctrlKey||e.metaKey)return
  e.preventDefault()
  const delta=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX
  turn(Math.max(-18,Math.min(18,delta*(e.deltaMode===1?4:e.deltaMode===2?18:.143))))
@@ -194,7 +194,7 @@ ring.onpointerdown=e=>{
  inertia=0;idle=0
 }
 window.addEventListener('pointermove',e=>{
- if(page!=="jelajah")return; if(drag){
+ if($("#profile").open||page!=="jelajah")return; if(drag){
   if(Math.hypot(e.clientY-drag.start,e.clientX-drag.sx)>6)drag.used=true
   if(drag.used){
    clearHot();ignoreUntil=performance.now()+300
@@ -215,6 +215,7 @@ window.addEventListener('pointerup',end);window.addEventListener('pointercancel'
 window.addEventListener('blur',()=>{drag=null;over=false;mx=my=0;clearHot()})
 document.documentElement.onpointerleave=()=>{mx=my=0}
 window.onkeydown=e=>{
+ if($('#profile').open)return
  if(page!=="jelajah"||e.altKey||e.metaKey||e.ctrlKey)return
  const key=e.key
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)){

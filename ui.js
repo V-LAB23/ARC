@@ -38,24 +38,32 @@ function position(){const phone=portrait.matches;dressDesk(phone)
  if(tiles.length)render()
 }
 position();portrait.addEventListener('change',position)
+const iconPath=id=>'icons/'+id+'.webp?v=2500'
 const tasks={LIVA:'Agenda Pimpinan',LIFI:'Anggaran',FUTO:'Hitung BBM',NORI:'Nomor Surat',SORA:'Surat Masuk',LISA:'Buat SPT',VAYO:'Buat SPPD',NARA:'Laporan Perjalanan',MOVA:'Perjalanan Dinas',LAHAR:'Laporan Magang',Q:'QR Materi Rapat',ARMA:'Arsip Materi Rapat',NOMA:'Daftar Hadir'}
 function urlFor(id){return 'https://v-lab23.github.io/'+apps[id][4]}
 for(const [id,label] of Object.entries(tasks)){
  const el=document.createElement('a');el.className='card';el.href=urlFor(id);el.style.setProperty('--c',apps[id][3])
  el.dataset.find=[id,label,...apps[id].slice(0,3)].join(' ').toLowerCase()
- el.innerHTML='<img src="icons/'+id+'.webp" alt=""><b>'+label+'</b><small>'+id+'</small>'
+ el.innerHTML='<img src="'+iconPath(id)+'" alt=""><b>'+label+'</b><small>'+id+'</small>'
  el.onpointermove=e=>{
   if(paused||e.pointerType==='touch')return
   const b=el.getBoundingClientRect()
   el.style.setProperty('--dx',((e.clientX-b.left)/b.width-.5)*18+'px')
   el.style.setProperty('--dy',((e.clientY-b.top)/b.height-.5)*13+'px')
  }
- $('#grid').append(el)
+ const wrap=document.createElement('div'),info=document.createElement('button')
+ wrap.className='entry';wrap.dataset.find=el.dataset.find
+ info.className='about';info.setAttribute('aria-label','Profil '+id);info.setAttribute('aria-haspopup','dialog')
+ info.innerHTML='<svg class="ui" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6m0-10v.4"/></svg>'
+ info.onclick=()=>showProfile(id)
+ wrap.append(el,info);$('#grid').append(wrap)
 }
 $('input').oninput=()=>{
  const q=$('input').value.toLowerCase().trim().split(/\s+/)
  for(const a of $('#grid').children)a.hidden=!q.every(word=>a.dataset.find.includes(word))
- $('#empty').hidden=!!$('.card:not([hidden])')
+ const total=document.querySelectorAll('.entry:not([hidden])').length
+ $('#count').textContent=total+' aplikasi'
+ $('#empty').hidden=total>0
 }
 $('#empty button').onclick=()=>{$('input').value='';$('input').oninput();$('input').focus()}
 const stage=$('.stage')
@@ -89,6 +97,7 @@ function route(){
 }
 window.addEventListener('hashchange',route)
 window.addEventListener('keydown',e=>{
+ if($('#profile').open)return
  if(e.key==='Escape'&&document.activeElement?.tagName!=='INPUT'&&!document.fullscreenElement)location.hash=page==='menu'||page==='intro'?'intro':'menu'
  if(e.key==='Enter'&&page==='intro')location.hash='menu'
 })
